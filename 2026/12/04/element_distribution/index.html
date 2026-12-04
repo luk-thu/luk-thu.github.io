@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>海洋金属元素资源分布与数据分析 | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="溶解态金属元素海水分布图 注：图表数据源于GEOTRACE       选择金属元素：                    📥 下载当前 PDF         &#x2F;&#x2F; 1. 在这里配置你的元素和对应的文件名！   &#x2F;&#x2F; 左边是下拉框显示的文字，右边是你 source&#x2F;assets&#x2F;pdfs&#x2F; 里的真实文件名   var pdfData &#x3D; {     &quot;Al (铝)&quot;: &quot;Al_dot_gra">
+<meta property="og:type" content="article">
+<meta property="og:title" content="海洋金属元素资源分布与数据分析">
+<meta property="og:url" content="http://example.com/2026/12/04/element_distribution/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="溶解态金属元素海水分布图 注：图表数据源于GEOTRACE       选择金属元素：                    📥 下载当前 PDF         &#x2F;&#x2F; 1. 在这里配置你的元素和对应的文件名！   &#x2F;&#x2F; 左边是下拉框显示的文字，右边是你 source&#x2F;assets&#x2F;pdfs&#x2F; 里的真实文件名   var pdfData &#x3D; {     &quot;Al (铝)&quot;: &quot;Al_dot_gra">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T03:56:25.469Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-element_distribution" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/04/element_distribution/" class="article-date">
+  <time class="dt-published" datetime="2026-12-03T16:00:00.000Z" itemprop="datePublished">2026-12-04</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      海洋金属元素资源分布与数据分析
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="溶解态金属元素海水分布图"><a href="#溶解态金属元素海水分布图" class="headerlink" title="溶解态金属元素海水分布图"></a>溶解态金属元素海水分布图</h1><blockquote>
+<p><strong>注：图表数据源于GEOTRACE</strong></p>
+</blockquote>
+
+<!-- 控制面板 -->
+<div style="margin-bottom: 20px; font-family: sans-serif; display: flex; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+  <label for="metal-select" style="font-weight: bold; font-size: 16px; margin-right: 15px;">选择金属元素：</label>
+  <select id="metal-select" style="padding: 8px 15px; border-radius: 4px; border: 1px solid #ccc; font-size: 16px; cursor: pointer;">
+    <!-- JS 会自动往这里填入选项 -->
+  </select>
+  
+  <!-- 单独放一个下载按钮，链接也会跟着变 -->
+  <a id="download-btn" href=" " download style="margin-left: 20px; padding: 8px 15px; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">📥 下载当前 PDF</a >
+</div>
+
+<!-- PDF 显示容器 -->
+<iframe id="pdf-frame" src="" width="100%" height="800px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+
+<script>
+  // 1. 在这里配置你的元素和对应的文件名！
+  // 左边是下拉框显示的文字，右边是你 source/assets/pdfs/ 里的真实文件名
+  var pdfData = {
+    "Al (铝)": "Al_dot_graph2.pdf",
+    "Ba (钡)": "Ba_dot_graph2.pdf",
+    "Cd (镉)": "Cd_dot_graph2.pdf",
+    "Ce (铈)": "Ce_dot_graph2.pdf",
+    "Co (钴)": "Co_dot_graph2.pdf",
+    "Cr (铬)": "Cr_dot_graph2.pdf",
+    "Cs (铯)": "Cs_dot_graph2.pdf",
+    "Cu (铜)": "Cu_dot_graph2.pdf",
+    "Dy (镝)": "Dy_dot_graph2.pdf",
+    "Er (铒)": "Er_dot_graph2.pdf",
+    "Eu (铕)": "Eu_dot_graph2.pdf",
+    "Fe (铁)": "Fe_dot_graph2.pdf",
+    "Ga (镓)": "Ga_dot_graph2.pdf",
+    "Gd (钆)": "Gd_dot_graph2.pdf",
+    "Hf (铪)": "Hf_dot_graph2.pdf",
+    "Hg (汞)": "Hg_dot_graph2.pdf",
+    "Ho (钬)": "Ho_dot_graph2.pdf",
+    "La (镧)": "La_dot_graph2.pdf",
+    "Lu (镥)": "Lu_dot_graph2.pdf",
+    "Mn (锰)": "Mn_dot_graph2.pdf",
+    "Mo (钼)": "Mo_dot_graph2.pdf",
+    "Nb (铌)": "Nb_dot_graph2.pdf",
+    "Nd (钕)": "Nd_dot_graph2.pdf",
+    "Ni (镍)": "Ni_dot_graph2.pdf",
+    "Np (镎)": "Np_dot_graph2.pdf",
+    "Pb (铅)": "Pb_dot_graph2.pdf",
+    "Pr (镨)": "Pr_dot_graph2.pdf",
+    "Pu (钚)": "Pu_dot_graph2.pdf",
+    "Sm (钐)": "Sm_dot_graph2.pdf",
+    "Sr (锶)": "Sr_dot_graph2.pdf",
+    "Tb (铽)": "Tb_dot_graph2.pdf",
+    "Ti (钛)": "Ti_dot_graph2.pdf",
+    "Tm (铥)": "Tm_dot_graph2.pdf",
+    "U (铀)": "U_dot_graph2.pdf",
+    "V (钒)": "V_dot_graph2.pdf",
+    "Y (钇)": "Y_dot_graph2.pdf",
+    "Yb (镱)": "Yb_dot_graph2.pdf",
+    "Zn (锌)": "Zn_dot_graph2.pdf"
+};
+
+
+  var selectElement = document.getElementById('metal-select');
+  var iframeElement = document.getElementById('pdf-frame');
+  var downloadBtn = document.getElementById('download-btn');
+
+  // 2. 自动生成下拉菜单，并默认显示第一个
+  var isFirst = true;
+  for (var key in pdfData) {
+      var option = document.createElement('option');
+      option.value = pdfData[key]; // value 是文件名
+      option.text = key;           // text 是显示的名字
+      selectElement.appendChild(option);
+
+      // 默认加载第一个 PDF
+      if (isFirst) {
+          iframeElement.src = "/assets/pdfs/" + pdfData[key];
+          downloadBtn.href = "/assets/pdfs/" + pdfData[key];
+          isFirst = false;
+      }
+  }
+
+  // 3. 监听下拉框切换事件
+  selectElement.addEventListener('change', function() {
+      var selectedPdf = this.value; // 获取选中的文件名
+      iframeElement.src = "/assets/pdfs/" + selectedPdf; // 切换 iframe
+      downloadBtn.href = "/assets/pdfs/" + selectedPdf;  // 切换下载链接
+      downloadBtn.setAttribute("download", selectedPdf); // 更新下载文件名
+  });
+</script>
+
+
+<h3 id="数据说明"><a href="#数据说明" class="headerlink" title="数据说明"></a>数据说明</h3><blockquote>
+<p>** 底图: **陆地轮廓来自 Natural Earth 1:110m 数据<br>** 点： **每个圆点代表一个站位在该深度层的平均溶解态铝浓度<br>** 分级方法： **三分位数分级,保留到整数，最终大致三分</p>
+</blockquote>
+<h3 id="相关数据来源"><a href="#相关数据来源" class="headerlink" title="相关数据来源"></a>相关数据来源</h3><!-- 下载files文件夹里的数据 -->
+<p><a href="/assets/files/data_all.json" download style="...">下载所有元素二维数组数据（处理后）</a><br>-<a target="_blank" rel="noopener" href="https://github.com/nvkelso/natural-earth-vector">Natural Earth Vector</a><br>-<a target="_blank" rel="noopener" href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson">ne_110m_land</a></p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/04/element_distribution/" data-id="cuidEVyyY4qI0QDLXry2-x4K5" data-title="海洋金属元素资源分布与数据分析" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/12/02/hello-world/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">Hello World</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/04/element_distribution/">海洋金属元素资源分布与数据分析</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/02/hello-world/">Hello World</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
