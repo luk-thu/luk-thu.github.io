@@ -94,8 +94,12 @@
     <div class="e-content article-entry" itemprop="articleBody">
       
         <h1 id="溶解态金属元素海水分布图"><a href="#溶解态金属元素海水分布图" class="headerlink" title="溶解态金属元素海水分布图"></a>溶解态金属元素海水分布图</h1><blockquote>
-<p><strong>注：图表数据源于GEOTRACE</strong></p>
+<p><strong>数据：</strong> 金属浓度来自 GEOTRACES IDP2025 及文献汇编；底图为 GEBCO 海底地形（15 弧秒）、Natural Earth 1:50m 海岸线与 PB2002 板块边界。</p>
+<p>选择元素后，上方的 PDF 原图与下方的“随深度变化”交互图会同步切换。交互图可拖动深度滑块查看不同深度的观测点；每个元素&#x2F;形态&#x2F;深度都有独立链接，可直接分享。</p>
 </blockquote>
+
+<link rel="stylesheet" href="/assets/interactive/leaflet.css?v=20261210">
+<link rel="stylesheet" href="/assets/interactive/style.css?v=20261210b">
 
 <!-- 控制面板 -->
 <div style="margin-bottom: 20px; font-family: sans-serif; display: flex; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
@@ -103,99 +107,202 @@
   <select id="metal-select" style="padding: 8px 15px; border-radius: 4px; border: 1px solid #ccc; font-size: 16px; cursor: pointer;">
     <!-- JS 会自动往这里填入选项 -->
   </select>
-  
+
   <!-- 单独放一个下载按钮，链接也会跟着变 -->
-  <a id="download-btn" href=" " download style="margin-left: 20px; padding: 8px 15px; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">📥 下载当前 PDF</a >
+  <a id="download-btn" href="/assets/pdfs/Al_dot_graph2.pdf" download style="margin-left: 20px; padding: 8px 15px; background-color: #28a745; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">📥 下载当前 PDF</a>
 </div>
 
 <!-- PDF 显示容器 -->
-<iframe id="pdf-frame" src="" width="100%" height="800px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+<iframe id="pdf-frame" src="/assets/pdfs/Al_dot_graph2.pdf" width="100%" height="800px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+<p style="text-align:center; font-size:13px; margin:6px 0 18px;">
+  若浏览器未显示 PDF，<a id="pdf-open" href="/assets/pdfs/Al_dot_graph2.pdf" target="_blank" rel="noopener">在新标签页打开当前 PDF</a>。
+</p>
 
-<script>
-  // 1. 在这里配置你的元素和对应的文件名！
-  // 左边是下拉框显示的文字，右边是你 source/assets/pdfs/ 里的真实文件名
-  var pdfData = {
-    "Al (铝)": "Al_dot_graph2.pdf",
-    "Ba (钡)": "Ba_dot_graph2.pdf",
-    "Cd (镉)": "Cd_dot_graph2.pdf",
-    "Ce (铈)": "Ce_dot_graph2.pdf",
-    "Co (钴)": "Co_dot_graph2.pdf",
-    "Cr (铬)": "Cr_dot_graph2.pdf",
-    "Cs (铯)": "Cs_dot_graph2.pdf",
-    "Cu (铜)": "Cu_dot_graph2.pdf",
-    "Dy (镝)": "Dy_dot_graph2.pdf",
-    "Er (铒)": "Er_dot_graph2.pdf",
-    "Eu (铕)": "Eu_dot_graph2.pdf",
-    "Fe (铁)": "Fe_dot_graph2.pdf",
-    "Ga (镓)": "Ga_dot_graph2.pdf",
-    "Gd (钆)": "Gd_dot_graph2.pdf",
-    "Hf (铪)": "Hf_dot_graph2.pdf",
-    "Hg (汞)": "Hg_dot_graph2.pdf",
-    "Ho (钬)": "Ho_dot_graph2.pdf",
-    "La (镧)": "La_dot_graph2.pdf",
-    "Lu (镥)": "Lu_dot_graph2.pdf",
-    "Mn (锰)": "Mn_dot_graph2.pdf",
-    "Mo (钼)": "Mo_dot_graph2.pdf",
-    "Nb (铌)": "Nb_dot_graph2.pdf",
-    "Nd (钕)": "Nd_dot_graph2.pdf",
-    "Ni (镍)": "Ni_dot_graph2.pdf",
-    "Np (镎)": "Np_dot_graph2.pdf",
-    "Pb (铅)": "Pb_dot_graph2.pdf",
-    "Pr (镨)": "Pr_dot_graph2.pdf",
-    "Pu (钚)": "Pu_dot_graph2.pdf",
-    "Sm (钐)": "Sm_dot_graph2.pdf",
-    "Sr (锶)": "Sr_dot_graph2.pdf",
-    "Tb (铽)": "Tb_dot_graph2.pdf",
-    "Ti (钛)": "Ti_dot_graph2.pdf",
-    "Tm (铥)": "Tm_dot_graph2.pdf",
-    "U (铀)": "U_dot_graph2.pdf",
-    "V (钒)": "V_dot_graph2.pdf",
-    "Y (钇)": "Y_dot_graph2.pdf",
-    "Yb (镱)": "Yb_dot_graph2.pdf",
-    "Zn (锌)": "Zn_dot_graph2.pdf"
-};
+<div class="depth-panel">
+  <h2>随深度变化的交互点状图</h2>
+
+  <div class="depth-controls">
+    <div class="ctrl-item">
+      <span class="ctrl-label">当前元素</span>
+      <b id="current-element">Al (铝)</b>
+    </div>
+
+    <div class="ctrl-item" id="form-row">
+      <label class="ctrl-label" for="form-select">形态</label>
+      <select id="form-select"></select>
+    </div>
+
+    <div class="ctrl-item ctrl-slider">
+      <label class="ctrl-label" for="depth-slider">深度</label>
+      <input type="range" id="depth-slider" min="0" max="7300" step="25" value="1000">
+      <span id="depth-readout">1000 m（窗口 950–1050 m）</span>
+      <button id="play-btn" type="button">播放</button>
+    </div>
+
+    <div id="grade-badge" class="grade-badge grade-A">
+      <span class="grade-letter">A</span>
+      <span class="grade-text"><b>A 级 · 可定量估算</b><br>多航次互校、标准物质控制，误差 <10%。</span>
+    </div>
+  </div>
+
+  <div id="depth-map" class="depth-map"></div>
+  <div id="map-status" class="map-status">正在加载交互数据 …</div>
+</div>
+
+<script src="/assets/interactive/leaflet.js?v=20261210"></script>
+<script src="/assets/interactive/app.js?v=20261210b"></script>
 
 
-  var selectElement = document.getElementById('metal-select');
-  var iframeElement = document.getElementById('pdf-frame');
-  var downloadBtn = document.getElementById('download-btn');
-
-  // 2. 自动生成下拉菜单，并默认显示第一个
-  var isFirst = true;
-  for (var key in pdfData) {
-      var option = document.createElement('option');
-      option.value = pdfData[key]; // value 是文件名
-      option.text = key;           // text 是显示的名字
-      selectElement.appendChild(option);
-
-      // 默认加载第一个 PDF
-      if (isFirst) {
-          iframeElement.src = "/assets/pdfs/" + pdfData[key];
-          downloadBtn.href = "/assets/pdfs/" + pdfData[key];
-          isFirst = false;
-      }
-  }
-
-  // 3. 监听下拉框切换事件
-  selectElement.addEventListener('change', function() {
-      var selectedPdf = this.value; // 获取选中的文件名
-      iframeElement.src = "/assets/pdfs/" + selectedPdf; // 切换 iframe
-      downloadBtn.href = "/assets/pdfs/" + selectedPdf;  // 切换下载链接
-      downloadBtn.setAttribute("download", selectedPdf); // 更新下载文件名
-  });
-</script>
-
-
-<h3 id="数据说明"><a href="#数据说明" class="headerlink" title="数据说明"></a>数据说明</h3><blockquote>
-<p>** 底图: **陆地轮廓来自 Natural Earth 1:110m 数据<br>** 点： **每个圆点代表一个站位在该深度层的平均溶解态铝浓度<br>** 分级方法： **三分位数分级,保留到整数，最终大致三分</p>
+<h2 id="制图标准与数据来源"><a href="#制图标准与数据来源" class="headerlink" title="制图标准与数据来源"></a>制图标准与数据来源</h2><p>本页的点位来自 GEOTRACES IDP2025 的海水离散采样数据；底图由 GEBCO 海底地形、Natural Earth 海岸线和 PB2002 板块边界叠加而成。各图层的数据来源与制图分辨率如下。</p>
+<table>
+<thead>
+<tr>
+<th>图层（内容）</th>
+<th>来源 &#x2F; 分辨率</th>
+<th>本页使用情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础底图（海岸线、海底地形、板块边界&#x2F;洋中脊）</td>
+<td>GEBCO 全球网格（15 弧秒）；Natural Earth 1:50m land（矢量）；PB2002 板块边界（矢量）</td>
+<td>已用于交互图</td>
+</tr>
+<tr>
+<td>水团与盐度（年平均盐度、温度、密度）</td>
+<td>WOA18（1° 网格）</td>
+<td>资源量估算输入；本页未叠加</td>
+</tr>
+<tr>
+<td>金属浓度（各元素观测点位与剖面）</td>
+<td>GEOTRACES IDP2025、文献汇编（点位）</td>
+<td>已用于 PDF 与交互图</td>
+</tr>
+<tr>
+<td>资源量栅格（按盐度推算的总溶解量）</td>
+<td>本研究估算（1° 网格）</td>
+<td>规划图层；本页未展示</td>
+</tr>
+<tr>
+<td>可采性分级（按浓度与价值划分）</td>
+<td>本研究评价（1° 网格）</td>
+<td>规划图层；本页未展示</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>说明：</strong> 交互图与元素页面上的 A&#x2F;B&#x2F;C 是<strong>数据质量等级</strong>（见下一节），用于提示某个元素的数据能支撑到什么程度的使用；它与上表中的“可采性分级”（资源价值&#x2F;可采性）不是同一个指标，请勿混用。</p>
 </blockquote>
-<h3 id="相关数据来源"><a href="#相关数据来源" class="headerlink" title="相关数据来源"></a>相关数据来源</h3><!-- 下载files文件夹里的数据 -->
-<p><a href="/assets/files/data_all.json" download style="...">下载所有元素二维数组数据（处理后）</a><br>-<a target="_blank" rel="noopener" href="https://github.com/nvkelso/natural-earth-vector">Natural Earth Vector</a><br>-<a target="_blank" rel="noopener" href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson">ne_110m_land</a></p>
+<h3 id="交互图的读图规则"><a href="#交互图的读图规则" class="headerlink" title="交互图的读图规则"></a>交互图的读图规则</h3><ul>
+<li><strong>点位：</strong> 每个圆点是一条实测浓度（GEOTRACES 站位&#x2F;深度），不是深度层平均。拖动深度滑块时，显示所选深度 ±50 m 窗口内的全部观测；同一站位的不同深度样品会出现多个点。</li>
+<li><strong>底图：</strong> GEBCO 海底地形 + Natural Earth 海岸线；灰色细虚线为 PB2002 板块边界（含洋中脊与俯冲带），不是航线。</li>
+<li><strong>分级：</strong> 每个形态用其全部有效观测值的三分位数（33.3%、66.7%）分成黄、橙、红三档；颜色表示相对高低，不是固定的浓度阈值。</li>
+<li><strong>图例：</strong> 溶解态形态写作“溶解态 X 浓度”；未过滤或总可溶形态（如 Hg(total)、Pb(total dissolvable)、236U(total)）写作“X 浓度”，不冠以“溶解态”，以免与操作定义混淆。</li>
+<li><strong>与 PDF 的差异：</strong> PDF 画的是各深度层的<strong>站位平均值</strong>，并按各层最小值—最大值三等分；交互图画的是<strong>原始观测</strong>，并按该形态全部观测值三分位分级。两者点数、色标界线会略有不同，这是视图不同造成的，不是数据错误。</li>
+<li><strong>时间与空间：</strong> 点位是不同航次、不同年份的观测汇总，不是同一天的全海同步场；跨航次比较时请结合数据等级使用。</li>
+</ul>
+<h2 id="数据质量等级"><a href="#数据质量等级" class="headerlink" title="数据质量等级"></a>数据质量等级</h2><p>等级用于说明“这个元素的数据适合怎样使用”，判据如下。</p>
+<table>
+<thead>
+<tr>
+<th>等级</th>
+<th>判据与使用建议</th>
+<th>本页元素（元素级）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A</strong></td>
+<td>多航次互校，有标准物质控制，误差 &lt; 10%；可作定量估算</td>
+<td>Al、Cd、Cu、Fe、Mn、Ni、Pb、Zn</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>单航次或来源基本一致，误差 10%–30%；建议给出区间</td>
+<td>Ba、Ce、Co、Dy、Er、Eu、Ga、Gd、Ho、La、Lu、Mo、Nd、Pr、Sm、Sr、Tb、Ti、Tm、U、V、Y、Yb</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td>数据稀少，方法差异大，误差 &gt; 50%；仅作量级参考</td>
+<td>Cr、Cs、Hf、Hg、Nb、Np、Pu</td>
+</tr>
+</tbody></table>
+<p><strong>多形态元素的形态级差异（以交互图上方徽标为准）：</strong></p>
+<ul>
+<li><strong>Fe：</strong> Fe 为 A；Fe(II)、Fe(soluble) 为 B。</li>
+<li><strong>Cu：</strong> Cu 为 A；Cu(labile) 为 B；Cu(inorganic) 为 C。</li>
+<li><strong>Pb：</strong> Pb 为 A；Pb(total dissolvable) 为 B。</li>
+<li><strong>U：</strong> U 为 B；236U、236U(total) 为 C。</li>
+<li><strong>Hg：</strong> Hg 为 C；Hg(total)、Hg(methyl, total) 为 B；Hg(0)、Hg(DGM)、CH3Hg+、(CH3)2Hg、Hg(methyl, dissolved) 为 C。</li>
+<li><strong>Cs、Np、Pu：</strong> 元素级为 C（137Cs、237Np、239Pu、240Pu、239Pu+240Pu 均按 C 处理）。</li>
+</ul>
+<blockquote>
+<p>等级的划分依据是 IDP2025 的航次覆盖、方法一致性、形态&#x2F;同位素分析的复杂程度，以及 GEOTRACES 互校与标准物质的使用情况；它是面向本页可视化的<strong>使用建议</strong>，不是正式的不确定度评定。引用具体数值时，请回到原始文献与 IDP2025 的质量控制信息。</p>
+</blockquote>
+<h2 id="数据与文件下载"><a href="#数据与文件下载" class="headerlink" title="数据与文件下载"></a>数据与文件下载</h2><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/assets/data_all.json">data_all.json</a></td>
+<td>全部元素&#x2F;形态的原始记录，[metal, 经度, 纬度, 浓度, 深度] 共 233,996 条</td>
+<td>约 9.1 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/downloads/depth_data.zip">depth_data.zip</a></td>
+<td>本页交互图使用的 54 个形态 JSON、meta.json、数据说明</td>
+<td>约 1.6 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/downloads/element_pdfs.zip">element_pdfs.zip</a></td>
+<td>38 个元素的 PDF 点状图（每元素 2–24 页）</td>
+<td>约 9.1 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/bathymetry.jpg">bathymetry.jpg</a></td>
+<td>GEBCO 海底地形底图（4096 × 2048，网页用）</td>
+<td>约 0.7 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/land.geojson">land.geojson</a></td>
+<td>Natural Earth 1:50m 陆地&#x2F;海岸线</td>
+<td>约 1.6 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/plates.geojson">plates.geojson</a></td>
+<td>PB2002 板块边界（含洋中脊）</td>
+<td>约 0.2 MB</td>
+</tr>
+<tr>
+<td><a href="/assets/interactive/meta.json">meta.json</a></td>
+<td>元素、形态、单位、等级、分级界线</td>
+<td>约 30 KB</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>单个元素的 PDF 也可在页面顶部选择后直接下载；全部 PDF 见 <code>assets/pdfs/</code>。原始 GEOTRACES 数据请从 IDP2025 官方页面获取，并以官方变量名引用。</p>
+</blockquote>
+<h2 id="引用与依据"><a href="#引用与依据" class="headerlink" title="引用与依据"></a>引用与依据</h2><ol>
+<li>GEBCO Compilation Group. <em>GEBCO Grid</em> (15 arcsec, WMS <code>GEBCO_LATEST_2</code>). <a target="_blank" rel="noopener" href="https://www.gebco.net/">https://www.gebco.net/</a></li>
+<li>NOAA National Centers for Environmental Information. <em>World Ocean Atlas 2018 (WOA18)</em>. <a target="_blank" rel="noopener" href="https://www.ncei.noaa.gov/products/world-ocean-atlas">https://www.ncei.noaa.gov/products/world-ocean-atlas</a></li>
+<li>GEOTRACES (2025). <em>GEOTRACES Intermediate Data Product 2025 (IDP2025)</em>. <a target="_blank" rel="noopener" href="https://www.geotraces.org/idp2025/">https://www.geotraces.org/idp2025/</a></li>
+<li>Natural Earth. <em>Free vector and raster map data</em>. <a target="_blank" rel="noopener" href="https://www.naturalearthdata.com/">https://www.naturalearthdata.com/</a></li>
+<li>Bird, P. (2003). An updated digital model of plate boundaries. <em>Geochemistry, Geophysics, Geosystems</em>, 4(3), 1027. <a target="_blank" rel="noopener" href="https://doi.org/10.1029/2001GC000252">https://doi.org/10.1029/2001GC000252</a></li>
+<li>IUPAC (2005). <em>Nomenclature of Inorganic Chemistry — IUPAC Recommendations 2005</em> (Red Book). RSC Publishing. ISBN 0-85404-438-8.</li>
+</ol>
+<h3 id="方法与局限"><a href="#方法与局限" class="headerlink" title="方法与局限"></a>方法与局限</h3><ul>
+<li>交互图采用“深度窗口 + 原始观测”的方式，不做垂向插值，避免在稀疏剖面之间生成并不存在的浓度。</li>
+<li>三分位分级是为了在偏态浓度分布下让三种颜色都可见；它表达相对高低，不表达等宽的浓度差。</li>
+<li>GEBCO 底图在网页上以 4096 × 2048 的全球切片显示，原始网格为 15 弧秒；放大到局部时海底地形会被平滑。</li>
+<li>WOA18、资源量栅格与可采性分级属于本项目的其他图层；本页只展示金属浓度点位与数据质量等级，不把规划图层当作已完成结果。</li>
+<li>所有元素&#x2F;形态的命名依据 IUPAC Red Book 与 GEOTRACES 参数命名规范；正式发表时请引用原始变量名（如 Fe_II_D_CONC、Hg_MM_D_CONC）。</li>
+</ul>
 
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/12/04/element_distribution/" data-id="cuidEVyyY4qI0QDLXry2-x4K5" data-title="海洋金属元素资源分布与数据分析" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/12/04/element_distribution/" data-id="cuidOs6pqlfgVi52d0te0YZQy" data-title="海洋金属元素资源分布与数据分析" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -246,7 +353,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/12/02/hello-world/" data-id="cuiddEvqfhJUQRgVWxv6vF0HE" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/12/02/hello-world/" data-id="cuidQVD7-OvO6TjwNMIUWcS_r" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       

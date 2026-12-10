@@ -1,0 +1,176 @@
+/* Styles for the depth-resolved interactive point map */
+.depth-panel {
+  margin: 26px 0 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.depth-panel h2 {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+}
+.depth-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border: 1px solid #e3e8eb;
+  border-radius: 8px;
+}
+.ctrl-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333;
+}
+.ctrl-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+#form-select,
+#metal-select {
+  padding: 7px 10px;
+  border: 1px solid #c9d3da;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ctrl-slider {
+  flex: 1 1 100%;
+}
+#depth-slider {
+  flex: 1 1 180px;
+  min-width: 140px;
+  accent-color: #B93A32;
+  cursor: pointer;
+}
+#depth-readout {
+  min-width: 178px;
+  color: #0b5cad;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#play-btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid #c9d3da;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+#play-btn:hover { background: #eef3f6; }
+
+.grade-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 430px;
+}
+.grade-letter {
+  display: inline-block;
+  min-width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+.grade-text b { font-size: 12.5px; }
+.grade-A { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+.grade-A .grade-letter { background: #2e7d32; }
+.grade-B { background: #fff4e0; color: #7a4300; border: 1px solid #ffcc80; }
+.grade-B .grade-letter { background: #b26a00; }
+.grade-C { background: #fdecea; color: #8c1d18; border: 1px solid #ef9a9a; }
+.grade-C .grade-letter { background: #b3261e; }
+
+.depth-map {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  min-height: 380px;
+  margin-top: 12px;
+  border: 1px solid #d5dee3;
+  border-radius: 8px;
+  background: #d9e4ea;
+  z-index: 0;
+}
+.map-status {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #555;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.map-legend {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 9px 12px 8px;
+  border-radius: 6px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.16);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 12.5px;
+  color: #333;
+  line-height: 1.65;
+  pointer-events: none;
+}
+.lg-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #222;
+}
+.lg-unit {
+  color: #666;
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+.lg-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.lg-row span {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.leaflet-container {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.leaflet-control-attribution {
+  font-size: 10.5px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+@media (max-width: 720px) {
+  .depth-map { aspect-ratio: auto; height: 360px; min-height: 0; }
+  .ctrl-slider { flex-basis: 100%; }
+  #depth-readout { min-width: 0; }
+  .grade-badge { max-width: 100%; }
+}
+
+.article-entry table {
+  font-size: 12.8px;
+}
+.article-entry th,
+.article-entry td {
+  padding: 5px 6px;
+}
+
+@media (max-width: 1100px) {
+  .ctrl-slider { flex: 1 1 100%; }
+  .grade-badge { flex: 1 1 100%; max-width: 100%; }
+}
