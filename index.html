@@ -95,11 +95,11 @@
       
         <h1 id="溶解态金属元素海水分布图"><a href="#溶解态金属元素海水分布图" class="headerlink" title="溶解态金属元素海水分布图"></a>溶解态金属元素海水分布图</h1><blockquote>
 <p><strong>数据：</strong> 金属浓度来自 GEOTRACES IDP2025 及文献汇编；底图为 GEBCO 海底地形（15 弧秒）、Natural Earth 1:50m 海岸线与 PB2002 板块边界。</p>
-<p>选择元素后，上方的 PDF 原图与下方的“随深度变化”交互图会同步切换。交互图可拖动深度滑块查看不同深度的观测点；每个元素&#x2F;形态&#x2F;深度都有独立链接，可直接分享。</p>
+<p>选择元素后，上方的 PDF 原图与下方的“随深度变化”交互图会同步切换。交互图可拖动深度滑块或直接选择深度（窗口 ±50 m）查看不同深度的观测点；每个元素&#x2F;形态&#x2F;深度都有独立链接，可直接分享。三维图可单击方柱查看该网格的航次、站点、经纬度、深度与浓度，并从柱顶引出虚线对应 Z 轴。</p>
 </blockquote>
 
 <link rel="stylesheet" href="/assets/interactive/leaflet.css?v=20261210">
-<link rel="stylesheet" href="/assets/interactive/style.css?v=20261210b">
+<link rel="stylesheet" href="/assets/interactive/style.css?v=20261218b">
 
 <!-- 控制面板 -->
 <div style="margin-bottom: 20px; font-family: sans-serif; display: flex; align-items: center; background: #f8f9fa; padding: 15px; border-radius: 8px;">
@@ -139,6 +139,11 @@
       <button id="play-btn" type="button">播放</button>
     </div>
 
+    <div class="ctrl-item ctrl-depth-jump">
+      <label class="ctrl-label" for="depth-select">直接选深度</label>
+      <select id="depth-select"></select>
+    </div>
+
     <div id="grade-badge" class="grade-badge grade-A">
       <span class="grade-letter">A</span>
       <span class="grade-text"><b>A 级 · 可定量估算</b><br>多航次互校、标准物质控制，误差 <10%。</span>
@@ -149,8 +154,38 @@
   <div id="map-status" class="map-status">正在加载交互数据 …</div>
 </div>
 
+<div class="three-panel">
+  <div class="three-head">
+    <h2>三维柱状图：随深度拖动</h2>
+    <div class="three-tools">
+      <label class="three-depth-label" for="three-depth-select">深度窗口 ±50 m
+        <select id="three-depth-select"></select>
+      </label>
+      <button id="reset-view" type="button">重置视角</button>
+    </div>
+  </div>
+  <div id="three-status" class="three-status">正在初始化三维视图 …</div>
+
+  <div class="three-stage">
+    <div id="three-canvas" class="three-canvas"></div>
+    <aside id="three-side" class="three-side" aria-hidden="true">
+      <button id="three-side-close" class="three-side-close" type="button" aria-label="关闭侧栏">×</button>
+      <div id="three-side-body" class="three-side-body">
+        <div class="side-kicker">选中网格</div>
+        <div class="side-empty">点击任意方柱，查看该 4° 网格的航次、站点、经纬度、深度和浓度；虚线会连到 Z 轴对应的平均值。</div>
+      </div>
+    </aside>
+  </div>
+  <div id="three-legend" class="three-legend-bar"></div>
+
+  <div class="three-note">交互：按住鼠标左键平移 · 滚动滚轮缩放 · 按住 Ctrl 同时左键拖动旋转 · 单击方柱查看航次、站点、经纬度、深度。柱高按 √浓度缩放；颜色为三分位等级；虚线指向该网格平均值在 Z 轴上的位置。</div>
+</div>
+
 <script src="/assets/interactive/leaflet.js?v=20261210"></script>
-<script src="/assets/interactive/app.js?v=20261210b"></script>
+<script src="/assets/interactive/three/three.min.js?v=20261211"></script>
+<script src="/assets/interactive/three/CSS2DRenderer.js?v=20261211"></script>
+<script src="/assets/interactive/three_view.js?v=20261218h"></script>
+<script src="/assets/interactive/app.js?v=20261218b"></script>
 
 
 <h2 id="制图标准与数据来源"><a href="#制图标准与数据来源" class="headerlink" title="制图标准与数据来源"></a>制图标准与数据来源</h2><p>本页的点位来自 GEOTRACES IDP2025 的海水离散采样数据；底图由 GEBCO 海底地形、Natural Earth 海岸线和 PB2002 板块边界叠加而成。各图层的数据来源与制图分辨率如下。</p>
@@ -198,6 +233,7 @@
 <li><strong>图例：</strong> 溶解态形态写作“溶解态 X 浓度”；未过滤或总可溶形态（如 Hg(total)、Pb(total dissolvable)、236U(total)）写作“X 浓度”，不冠以“溶解态”，以免与操作定义混淆。</li>
 <li><strong>与 PDF 的差异：</strong> PDF 画的是各深度层的<strong>站位平均值</strong>，并按各层最小值—最大值三等分；交互图画的是<strong>原始观测</strong>，并按该形态全部观测值三分位分级。两者点数、色标界线会略有不同，这是视图不同造成的，不是数据错误。</li>
 <li><strong>时间与空间：</strong> 点位是不同航次、不同年份的观测汇总，不是同一天的全海同步场；跨航次比较时请结合数据等级使用。</li>
+<li><strong>三维柱状图：</strong> 以经度为 X、纬度为 Y、浓度为 Z，默认斜二测视角；按 4°×4° 网格聚合所选深度窗口的观测，柱高按 √浓度 缩放，颜色仍为三分位等级。单击方柱，右侧栏会列出该网格的平均值、深度窗口，以及格内各观测的<strong>航次、站点、经纬度、深度和浓度</strong>；同时从柱顶引出一条虚线与 Z 轴对应。按住鼠标左键平移、滚轮缩放、按住 Ctrl 同时左键拖动旋转；深度可直接拖动滑块，也可用“直接选深度”下拉框选择（窗口 ±50 m）。</li>
 </ul>
 <h2 id="数据质量等级"><a href="#数据质量等级" class="headerlink" title="数据质量等级"></a>数据质量等级</h2><p>等级用于说明“这个元素的数据适合怎样使用”，判据如下。</p>
 <table>
@@ -252,7 +288,7 @@
 <tr>
 <td><a href="/assets/interactive/downloads/depth_data.zip">depth_data.zip</a></td>
 <td>本页交互图使用的 54 个形态 JSON、meta.json、数据说明</td>
-<td>约 1.6 MB</td>
+<td>约 1.8 MB</td>
 </tr>
 <tr>
 <td><a href="/assets/interactive/downloads/element_pdfs.zip">element_pdfs.zip</a></td>
@@ -294,6 +330,7 @@
 <h3 id="方法与局限"><a href="#方法与局限" class="headerlink" title="方法与局限"></a>方法与局限</h3><ul>
 <li>交互图采用“深度窗口 + 原始观测”的方式，不做垂向插值，避免在稀疏剖面之间生成并不存在的浓度。</li>
 <li>三分位分级是为了在偏态浓度分布下让三种颜色都可见；它表达相对高低，不表达等宽的浓度差。</li>
+<li>三维柱状图按 4° 网格聚合，是为了避免狭窄海域柱体重叠；柱高采用平方根缩放，便于低值可见，Z 轴刻度标的是真实浓度。</li>
 <li>GEBCO 底图在网页上以 4096 × 2048 的全球切片显示，原始网格为 15 弧秒；放大到局部时海底地形会被平滑。</li>
 <li>WOA18、资源量栅格与可采性分级属于本项目的其他图层；本页只展示金属浓度点位与数据质量等级，不把规划图层当作已完成结果。</li>
 <li>所有元素&#x2F;形态的命名依据 IUPAC Red Book 与 GEOTRACES 参数命名规范；正式发表时请引用原始变量名（如 Fe_II_D_CONC、Hg_MM_D_CONC）。</li>
@@ -302,7 +339,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/12/04/element_distribution/" data-id="cuidOs6pqlfgVi52d0te0YZQy" data-title="海洋金属元素资源分布与数据分析" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/12/04/element_distribution/" data-id="cuidneeU4yivpOpxmjzRO35kW" data-title="海洋金属元素资源分布与数据分析" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -353,7 +390,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/12/02/hello-world/" data-id="cuidQVD7-OvO6TjwNMIUWcS_r" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/12/02/hello-world/" data-id="cuidiwLPMaTruZjXuTC4xI93k" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       

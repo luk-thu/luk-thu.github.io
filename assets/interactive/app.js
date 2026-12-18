@@ -52,6 +52,8 @@
   var COLORS = ["#EFC94C", "#E8823A", "#B93A32"];
   var WINDOW_HALF = 50;
   var MAX_DEPTH = 7300;
+  var DEPTH_CHOICES = [0, 50, 100, 150, 200, 300, 400, 500, 600, 800, 1000,
+    1200, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000, 7300];
 
   var META = null, MAP = null, POINTS = null, LEGEND = null, RENDERER = null;
   var currentElement = null, currentFormId = null, currentData = null;
@@ -65,7 +67,14 @@
       .then(function (meta) {
         META = meta;
         buildElementSelect();
+        buildDepthSelects();
         initMap();
+        if (window.Column3D) {
+          window.Column3D.init();
+        } else {
+          var threeStatus = $("three-status");
+          if (threeStatus) threeStatus.textContent = "三维库未加载，无法显示三维图";
+        }
         bindEvents();
         var params = new URLSearchParams(window.location.search);
         var key = elementKeyFromParam(params.get("element")) || META.elements[0].key;
@@ -179,6 +188,19 @@
       }, 60);
     });
 
+    ["depth-select", "three-depth-select"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      sel.addEventListener("change", function () {
+        var d = clamp(parseInt(this.value, 10), 0, MAX_DEPTH);
+        if (isNaN(d)) return;
+        $("depth-slider").value = d;
+        updateDepthReadout();
+        render();
+        updateUrlState();
+      });
+    });
+
     $("play-btn").addEventListener("click", togglePlay);
 
     window.addEventListener("resize", function () {
@@ -189,12 +211,13 @@
   function updatePdf(key) {
     var file = PDF_DATA[key];
     if (!file) return;
-    $("pdf-frame").src = "/assets/pdfs/" + file;
+    var url = "/assets/pdfs/" + file + "?v=20261218";
+    $("pdf-frame").src = url;
     var btn = $("download-btn");
-    btn.href = "/assets/pdfs/" + file;
+    btn.href = url;
     btn.setAttribute("download", file);
     var open = $("pdf-open");
-    if (open) open.href = "/assets/pdfs/" + file;
+    if (open) open.href = url;
   }
 
   function selectElement(key, formId, depth, updateUrl) {
@@ -233,6 +256,48 @@
     var lo = Math.max(0, d - WINDOW_HALF);
     var hi = Math.min(MAX_DEPTH, d + WINDOW_HALF);
     $("depth-readout").textContent = d + " m（窗口 " + lo + "–" + hi + " m）";
+    syncDepthSelects(d);
+  }
+
+  function depthWindowText(d) {
+    return Math.max(0, d - WINDOW_HALF) + "–" + Math.min(MAX_DEPTH, d + WINDOW_HALF);
+  }
+
+  function buildDepthSelects() {
+    ["depth-select", "three-depth-select"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      sel.innerHTML = "";
+      DEPTH_CHOICES.forEach(function (d) {
+        var o = document.createElement("option");
+        o.value = String(d);
+        o.textContent = d + " m（±50 m）";
+        o.title = "显示窗口 " + depthWindowText(d) + " m";
+        sel.appendChild(o);
+      });
+    });
+  }
+
+  function syncDepthSelects(d) {
+    ["depth-select", "three-depth-select"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      var exists = Array.prototype.some.call(sel.options, function (o) {
+        return parseInt(o.value, 10) === d;
+      });
+      if (!exists) {
+        var custom = sel.querySelector('option[data-custom="1"]');
+        if (!custom) {
+          custom = document.createElement("option");
+          custom.setAttribute("data-custom", "1");
+          sel.appendChild(custom);
+        }
+        custom.value = String(d);
+        custom.textContent = d + " m（±50 m）";
+        custom.title = "自定义深度；显示窗口 " + depthWindowText(d) + " m";
+      }
+      sel.value = String(d);
+    });
   }
 
   function loadAndRender() {
@@ -256,7 +321,7 @@
   function loadForm(id) {
     if (cache[id]) return Promise.resolve(cache[id]);
     var url = "/assets/interactive/" + META.forms[id].file;
-    return fetch(url).then(function (r) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(r.status + " " + url);
       return r.json();
     }).then(function (data) {
@@ -283,6 +348,7 @@
         form.labels[i] + " – " + form.labels[i + 1] + "</div>";
     }
     LEGEND._div.innerHTML = html;
+    if (window.Column3D) window.Column3D.setLegend(form);
   }
 
   function render() {
@@ -315,6 +381,7 @@
             "<b>" + form.label + "</b><br>经度 " + p[0].toFixed(2) + "°" +
             "<br>纬度 " + p[1].toFixed(2) + "°" +
             "<br>深度 " + p[3] + " m" +
+            (p[4] ? "<br>航次 " + p[4] + " · 站点 " + p[5] : "") +
             "<br>浓度 " + p[2] + " " + form.unit,
             { direction: "top", sticky: true }
           );
@@ -326,6 +393,8 @@
     $("map-status").textContent =
       "深度窗口 " + lo + "–" + hi + " m · " + pts.length + " 个观测 · " +
       "分级基于该形态 " + form.n.toLocaleString() + " 个有效观测值的三分位数";
+
+    if (window.Column3D) window.Column3D.update(currentData, form, depth);
   }
 
   function togglePlay() {
